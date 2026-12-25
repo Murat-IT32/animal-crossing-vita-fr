@@ -1,0 +1,25 @@
+name: Publication 1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publication.yml']
+permissions:
+  contents: write
+jobs:
+  publication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier les fichiers
+        run: |
+          cd dist
+          sha256sum -c ../SHA256SUMS.txt
+          unzip -tq Animal_Crossing_Vita_FR_1.0.zip
+          unzip -tq ACGC_Vita_0.5.0_FR.vpk
+      - name: Publier la version 1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0 dist/Animal_Crossing_Vita_FR_1.0.zip dist/ACGC_Vita_0.5.0_FR.vpk --target "$GITHUB_SHA" --title "Animal Crossing Vita FR 1.0" --notes-file CHANGELOG.md
